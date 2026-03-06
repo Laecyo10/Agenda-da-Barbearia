@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Agenda Barbearia</title>
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Arial, sans-serif;
+}
+
+body{
+background:#111;
+color:white;
+padding:20px;
+}
+
+.container{
+max-width:500px;
+margin:auto;
+background:#1c1c1c;
+padding:25px;
+border-radius:10px;
+box-shadow:0 0 15px rgba(0,0,0,0.6);
+}
+
+h1{
+text-align:center;
+color:#f1c40f;
+margin-bottom:20px;
+}
+
+label{
+margin-top:10px;
+display:block;
+font-weight:bold;
+}
+
+input,select{
+width:100%;
+padding:10px;
+margin-top:5px;
+border-radius:6px;
+border:none;
+background:#2a2a2a;
+color:white;
+}
+
+button{
+width:100%;
+padding:12px;
+margin-top:15px;
+border:none;
+border-radius:6px;
+background:#f1c40f;
+font-weight:bold;
+cursor:pointer;
+}
+
+button:hover{
+background:#d4ac0d;
+}
+
+.agenda{
+margin-top:25px;
+}
+
+.card{
+background:#2b2b2b;
+padding:15px;
+border-radius:8px;
+margin-bottom:10px;
+}
+
+.card b{
+color:#f1c40f;
+}
+
+.actions{
+margin-top:10px;
+display:flex;
+gap:5px;
+}
+
+.actions button{
+flex:1;
+font-size:13px;
+}
+
+.whatsapp{
+background:#25D366;
+color:white;
+}
+
+.cancelar{
+background:#e74c3c;
+color:white;
+}
+
+@media(max-width:500px){
+.container{
+padding:15px;
+}
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>💈 Agenda da Barbearia</h1>
+
+<label>Barbeiro</label>
+<select id="barbeiro">
+<option>Matheus</option>
+
+</select>
+
+<label>Serviço</label>
+<select id="servico">
+<option value="Corte Simples - R$25">Corte Simples - R$25</option>
+<option value="Degradê - R$35">Degradê - R$35</option>
+<option value="Corte + Barba - R$50">Corte + Barba - R$50</option>
+<option value="Barba - R$20">Barba - R$20</option>
+</select>
+
+<label>Nome do Cliente</label>
+<input type="text" id="cliente">
+
+<label>Data</label>
+<input type="date" id="data">
+
+<label>Horário</label>
+<select id="horario"></select>
+
+<button onclick="agendar()">Agendar Horário</button>
+
+<div class="agenda">
+<h2>📅 Agendamentos</h2>
+<div id="lista"></div>
+</div>
+
+</div>
+
+<script>
+
+const horarios = [
+"07:00","07:30",
+"08:00","08:30","09:00","09:30",
+"10:00","10:30","11:00","11:30",
+"13:00","13:30","14:00","14:30",
+"15:00","15:30","16:00","16:30",
+"17:00","17:30"
+]
+
+const selectHorario = document.getElementById("horario")
+
+
+
+horarios.forEach(h=>{
+let op=document.createElement("option")
+op.value=h
+op.textContent=h
+selectHorario.appendChild(op)
+})
+
+function carregar(){
+
+let lista=document.getElementById("lista")
+lista.innerHTML=""
+
+let agenda=JSON.parse(localStorage.getItem("agendaBarbearia")) || []
+
+agenda.forEach((a,i)=>{
+
+let div=document.createElement("div")
+div.className="card"
+
+div.innerHTML=`
+<b>${a.data} - ${a.hora}</b><br>
+Cliente: ${a.cliente}<br>
+Barbeiro: ${a.barbeiro}<br>
+Serviço: ${a.servico}
+
+<div class="actions">
+
+<button class="whatsapp"
+onclick="enviarWhats('${a.cliente}','${a.data}','${a.hora}','${a.servico}','${a.barbeiro}')">
+WhatsApp
+</button>
+
+<button class="cancelar" onclick="remover(${i})">
+Cancelar
+</button>
+
+</div>
+`
+
+lista.appendChild(div)
+
+})
+
+}
+
+function agendar(){
+
+let barbeiro=document.getElementById("barbeiro").value
+let servico=document.getElementById("servico").value
+let cliente=document.getElementById("cliente").value
+let data=document.getElementById("data").value
+let hora=document.getElementById("horario").value
+
+if(cliente==""||data==""){
+alert("Preencha todos os campos")
+return
+}
+
+let agenda=JSON.parse(localStorage.getItem("agendaBarbearia")) || []
+
+let ocupado=agenda.find(a=>
+a.data===data &&
+a.hora===hora &&
+a.barbeiro===barbeiro
+)
+
+if(ocupado){
+alert("Esse horário já foi reservado!")
+return
+}
+
+agenda.push({
+barbeiro,
+servico,
+cliente,
+data,
+hora
+})
+
+localStorage.setItem("agendaBarbearia",JSON.stringify(agenda))
+
+document.getElementById("cliente").value=""
+
+carregar()
+
+}
+
+function remover(i){
+
+let agenda = JSON.parse(localStorage.getItem("agendaBarbearia"))
+
+agenda.splice(i,1)
+
+localStorage.setItem("agendaBarbearia", JSON.stringify(agenda))
+
+carregar()
+atualizarHorarios()
+
+}
+
+function enviarWhats(cliente,data,hora,servico,barbeiro){
+
+let msg=`Agendamento Barbearia
+
+Cliente: ${cliente}
+Data: ${data}
+Hora: ${hora}
+Barbeiro: ${barbeiro}
+Serviço: ${servico}`
+
+let link = "https://wa.me/5589988026022?text=" + encodeURIComponent(msg)
+
+window.location.href = link
+
+}
+
+
+
+let link="https://wa.me/5589988026022?text="+encodeURIComponent(msg)
+
+window.open(link)
+
+
+
+
+
+carregar()
+
+</script>
+
+</body>
+</html>
